@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Portal — Modul 10: AI trendy a adopce</title>
+<style>
+:root{--red:#E22E2F;--black:#1A1A1A;--dark-gray:#2D2D2D;--gray:#ACACAC;--light-gray:#F5F5F5;--white:#FFF;--ms-blue:#0078D4;--nav-h:60px}*{margin:0;padding:0;box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h)+40px)}body{font-family:"Segoe UI",-apple-system,BlinkMacSystemFont,sans-serif;background:var(--light-gray);color:var(--black);line-height:1.6}
+.pad{padding-left:48px;padding-right:48px}@media(max-width:768px){.pad{padding-left:20px;padding-right:20px}.header-tag,header h1,header .subtitle,.ms-bar-inner{padding-left:0!important}}
+.top-nav{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(26,26,26,.95);backdrop-filter:blur(12px);height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.08)}.nav-brand{font-size:15px;font-weight:700;color:var(--white);display:flex;align-items:center;gap:8px;white-space:nowrap}.nav-brand .brand-dot{width:8px;height:8px;border-radius:50%;background:var(--red)}.nav-links{display:flex;gap:4px;align-items:center}.nav-links a{color:var(--gray);text-decoration:none;font-size:13px;font-weight:600;padding:8px 14px;border-radius:8px;transition:all .2s;white-space:nowrap}.nav-links a:hover{color:var(--white);background:rgba(255,255,255,.06)}.nav-links a.active{color:var(--white);background:var(--red)}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:8px}.hamburger span{display:block;width:22px;height:2px;background:var(--white);margin:5px 0;border-radius:2px}.mobile-menu{display:none;position:fixed;top:var(--nav-h);left:0;right:0;background:rgba(26,26,26,.98);backdrop-filter:blur(12px);padding:16px 20px;z-index:99;border-bottom:1px solid rgba(255,255,255,.08)}.mobile-menu.open{display:flex;flex-direction:column;gap:4px}.mobile-menu a{color:var(--gray);text-decoration:none;font-size:14px;font-weight:600;padding:12px 16px;border-radius:8px;transition:all .2s}.mobile-menu a:hover,.mobile-menu a.active{color:var(--white)}.mobile-menu a.active{background:var(--red)}@media(max-width:900px){.nav-links{display:none}.hamburger{display:block}}
+header{background:var(--black);position:relative;overflow:hidden;margin-top:var(--nav-h)}header::before{content:"";position:absolute;top:-40px;left:-40px;width:350px;height:350px;background:var(--red);border-radius:50%;filter:blur(160px);opacity:.12}header::after{content:"";position:absolute;bottom:-30px;right:80px;width:280px;height:280px;background:var(--red);border-radius:50%;filter:blur(140px);opacity:.10}.header-inner{position:relative;z-index:1;padding:64px 0}
+.header-tag{display:flex;align-items:center;gap:12px;margin-bottom:24px;padding-left:46px}.header-tag-line{width:40px;height:4px;border-radius:4px;background:var(--red)}.header-tag span{color:var(--gray);font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}header h1{font-size:clamp(2.2rem,5vw,3.5rem);font-weight:800;color:var(--white);margin-bottom:14px;line-height:1.12;padding-left:46px}header .subtitle{font-size:clamp(1rem,2.5vw,1.3rem);color:#b0b0b0;max-width:700px;line-height:1.5;padding-left:46px}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}@media(max-width:640px){.stats-grid{grid-template-columns:repeat(2,1fr)}}.stat-card{background:var(--white);border-radius:16px;padding:20px 12px;text-align:center;border:1px solid #eee;box-shadow:0 1px 3px rgba(0,0,0,.04)}.stat-card .val{font-size:1.8rem;font-weight:800;margin-bottom:4px}.stat-card .lbl{font-size:.82rem;color:var(--gray)}
+.ms-bar{background:var(--ms-blue);color:var(--white);font-size:14px}.ms-bar-inner{padding:12px 0;display:flex;align-items:center;gap:10px;padding-left:46px}.ms-bar strong{font-weight:700}main{padding:48px 0}main section{margin-bottom:72px}
+.sec-heading{display:flex;align-items:center;gap:12px;font-size:1.6rem;font-weight:800;margin-bottom:24px}.sec-num{width:34px;height:34px;border-radius:8px;background:var(--red);color:var(--white);font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}.sec-intro{color:#666;margin-bottom:24px;font-size:15px}
+.accordion{border:1px solid #e5e7eb;border-radius:16px;overflow:hidden;margin-bottom:12px;box-shadow:0 1px 3px rgba(0,0,0,.03);background:var(--white)}.accordion-btn{width:100%;display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border:none;background:none;cursor:pointer;font-size:1.05rem;font-weight:600;color:var(--black);text-align:left;transition:background .15s;font-family:inherit}.accordion-btn:hover{background:#fafafa}.accordion-btn .icon-title{display:flex;align-items:center;gap:10px}.accordion-btn .arrow{font-size:1.2rem;color:var(--gray);transition:transform .25s ease}.accordion.open .accordion-btn .arrow{transform:rotate(180deg)}.accordion-body{max-height:0;overflow:hidden;transition:max-height .35s ease,padding .25s ease;padding:0 20px}.accordion.open .accordion-body{max-height:2000px;padding:0 20px 20px}.accordion-body ul{list-style:none;padding:0}.accordion-body li{display:flex;align-items:flex-start;gap:8px;font-size:14px;color:#555;margin-bottom:8px}.accordion-body li .dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:7px}
+.ms-tip{background:#E8F4FD;color:var(--ms-blue);border-radius:12px;padding:12px 14px;font-size:12px;margin-top:12px;line-height:1.5}.ms-tip strong{font-weight:700}.quote{border-left:4px solid var(--red);padding:8px 0 8px 16px;margin:16px 0;font-style:italic;color:#666;font-size:14px}.example-box{background:var(--light-gray);border-radius:12px;padding:16px;margin-bottom:12px}.example-box .label{font-size:11px;font-weight:700;color:var(--gray);text-transform:uppercase;letter-spacing:.04em;margin-bottom:6px}.example-box p{font-size:14px;color:#555}
+.cards-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:768px){.cards-grid-3{grid-template-columns:1fr}}.cards-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:20px}@media(max-width:768px){.cards-grid-2{grid-template-columns:1fr}}.two-col-practice{display:grid;grid-template-columns:1fr 1fr;gap:32px}@media(max-width:900px){.two-col-practice{grid-template-columns:1fr}}.practice-col h3{font-size:1.15rem;font-weight:700;margin-bottom:16px;display:flex;align-items:center;gap:8px}.principles-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:900px){.principles-grid{grid-template-columns:1fr}}
+.two-col-card{background:var(--white);border-radius:16px;padding:28px;border:1px solid #eee;box-shadow:0 1px 3px rgba(0,0,0,.04)}.two-col-card .emoji{font-size:2rem;margin-bottom:12px}.two-col-card h3{font-size:1.15rem;font-weight:700;margin-bottom:6px}.two-col-card .sub{font-size:13px;color:var(--gray);margin-bottom:16px}.two-col-card ul{list-style:none;padding:0}.two-col-card li{font-size:14px;color:#555;margin-bottom:12px;line-height:1.5}.two-col-card li strong{color:var(--black)}.summary-box{background:#fafafa;border:1px solid #e5e7eb;border-radius:16px;padding:24px;margin-top:20px;font-size:14px;color:#555;line-height:1.6}.summary-box strong{color:var(--black)}
+.mindset-grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}@media(max-width:1024px){.mindset-grid-3{grid-template-columns:repeat(2,1fr)}}@media(max-width:640px){.mindset-grid-3{grid-template-columns:1fr}}.mindset-card{background:var(--white);border-radius:16px;padding:24px;border:1px solid #eee;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:transform .15s}.mindset-card:hover{transform:translateY(-2px)}.mindset-card .mc-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.mindset-card .mc-head .emoji{font-size:1.5rem}.mindset-card .mc-head h3{font-weight:700;font-size:1rem}.mindset-card .mc-desc{font-size:14px;color:#666;margin-bottom:12px}.mindset-card .mc-quote{border-left:3px solid var(--red);padding-left:12px;font-size:13px;font-style:italic;color:#888}
+.levels-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}@media(max-width:768px){.levels-grid{grid-template-columns:1fr}}.level-card{border-radius:16px;padding:24px;border:2px solid #e5e7eb;cursor:pointer;transition:all .2s;background:var(--white)}.level-card:hover{border-color:#ccc}.level-card.active{border-color:var(--red);background:#FEF2F2}.level-card .lc-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}.level-card .lc-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--red);color:var(--white)}.level-card .lc-title{font-weight:700;font-size:1.1rem}.level-card .lc-desc{font-size:14px;color:#666;margin-bottom:8px}.level-card .lc-traits{font-size:13px;color:#888;display:none}.level-card.active .lc-traits{display:block}.level-card .lc-traits strong{color:#555}
+footer{border-top:1px solid #e5e7eb;margin-top:72px}.footer-inner{padding:32px 0;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px}.footer-left{font-size:14px;color:var(--gray)}.footer-right{display:flex;align-items:center;gap:16px}.footer-right span{font-size:12px;color:var(--gray)}.progress-bar{display:flex;gap:4px}.progress-bar .bar{width:24px;height:6px;border-radius:3px;background:#e5e7eb}.progress-bar .bar.filled{background:var(--red)}
+.color-green{color:#10B981}.color-blue{color:#3B82F6}.color-red{color:var(--red)}.bg-green{background:#10B981}.bg-blue{background:#3B82F6}.bg-red{background:var(--red)}
+.sidebar{position:fixed;top:0;left:0;bottom:0;width:56px;background:var(--red);display:flex;flex-direction:column;align-items:center;padding-top:calc(var(--nav-h) + 16px);gap:6px;z-index:101;overflow-y:auto}.sidebar a{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:rgba(255,255,255,.7);text-decoration:none;transition:all .2s}.sidebar a:hover{background:rgba(255,255,255,.25);color:#fff}.sidebar a.active{background:#fff;color:var(--red)}@media(max-width:768px){.sidebar{width:44px;padding-top:calc(var(--nav-h) + 10px);gap:4px}.sidebar a{width:30px;height:30px;font-size:11px;border-radius:8px}}
+.top-nav{left:56px}body{margin-left:56px}@media(max-width:768px){.top-nav{left:44px}body{margin-left:44px}}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<nav class="sidebar">
+<a href="Portal-Modul-1.html">1</a>
+<a href="Portal-Modul-2.html">2</a>
+<a href="Portal-Modul-3.html">3</a>
+<a href="Portal-Modul-4.html">4</a>
+<a href="Portal-Modul-5.html">5</a>
+<a href="Portal-Modul-6.html">6</a>
+<a href="Portal-Modul-7.html">7</a>
+<a href="Portal-Modul-8.html">8</a>
+<a href="Portal-Modul-9.html">9</a>
+<a href="Portal-Modul-10.html" class="active">10</a>
+</nav>
+
+<!-- TOP NAV -->
+<nav class="top-nav pad">
+<div class="nav-brand"><span class="brand-dot"></span>Portal · Magna Exteriors</div>
+<div class="nav-links">
+<a href="#section-0">Trendy</a>
+<a href="#section-1">Lidé</a>
+<a href="#section-2">Procesy</a>
+<a href="#section-3">Technologie</a>
+<a href="#section-4">Organizace</a>
+<a href="#section-5">Patero lídra</a>
+</div>
+<button class="hamburger" onclick="toggleMobile()" aria-label="Menu"><span></span><span></span><span></span></button>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+<a href="#section-0" onclick="closeMobile()">1 · Trendy</a>
+<a href="#section-1" onclick="closeMobile()">2 · Lidé</a>
+<a href="#section-2" onclick="closeMobile()">3 · Procesy</a>
+<a href="#section-3" onclick="closeMobile()">4 · Technologie</a>
+<a href="#section-4" onclick="closeMobile()">5 · Organizace</a>
+<a href="#section-5" onclick="closeMobile()">6 · Patero lídra</a>
+</div>
+
+<!-- MODULE BAR -->
+<div style="background:var(--dark-gray);border-bottom:1px solid rgba(255,255,255,.1)">
+<div class="pad" style="display:flex;align-items:center;gap:6px;padding-top:8px;padding-bottom:8px;overflow-x:auto;white-space:nowrap">
+<span style="color:var(--gray);font-size:12px;font-weight:600;margin-right:8px">MODULY</span>
+<a href="Portal-Modul-1.html" title="AI-first mindset" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">1</a>
+<a href="Portal-Modul-2.html" title="AI nástroje" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">2</a>
+<a href="Portal-Modul-3.html" title="Symbióza s AI" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">3</a>
+<a href="Portal-Modul-4.html" title="Druhý mozek" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">4</a>
+<a href="Portal-Modul-5.html" title="Tvorba obsahu s AI" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">5</a>
+<a href="Portal-Modul-6.html" title="Akcelerace projektů" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">6</a>
+<a href="Portal-Modul-7.html" title="Vibe coding" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">7</a>
+<a href="Portal-Modul-8.html" title="Práce s daty" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">8</a>
+<a href="Portal-Modul-9.html" title="Automatizace" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;color:var(--gray);background:rgba(255,255,255,.06)">9</a>
+<a href="Portal-Modul-10.html" title="AI trendy a adopce" style="display:inline-block;padding:5px 12px;border-radius:6px;font-size:12px;font-weight:600;text-decoration:none;background:var(--red);color:var(--white)">10</a>
+</div>
+</div>
+
+<!-- HEADER -->
+<header>
+<div class="header-inner pad">
+<div class="header-tag">
+<div class="header-tag-line"></div>
+<span>Portal · Modul 10 z 10</span>
+</div>
+<h1>AI trendy a adopce</h1>
+<p class="subtitle">Budoucnost je tady — jenom není rovnoměrně distribuovaná. Pět klíčových oblastí, které změní způsob práce.</p>
+<div class="stats-grid">
+<div class="stat-card"><div class="val" style="color:var(--red)">5</div><div class="lbl">Oblastí trendů</div></div>
+<div class="stat-card"><div class="val" style="color:var(--dark-gray)">4</div><div class="lbl">Úrovně práce s AI</div></div>
+<div class="stat-card"><div class="val" style="color:var(--dark-gray)">L3</div><div class="lbl">Transformer = cíl</div></div>
+<div class="stat-card"><div class="val" style="color:var(--gray)">∞</div><div class="lbl">Všechno je prompt</div></div>
+</div>
+</div>
+</header>
+
+<!-- MS BAR -->
+<div class="ms-bar">
+<div class="ms-bar-inner pad">
+<span>💡</span>
+<span>Primární AI nástroj v Magna je <strong>Microsoft Copilot</strong> v rámci M365 ekosystému. Ostatní nástroje slouží jako inspirace — většina jejich funkcí je nebo bude dostupná i v Copilotu.</span>
+</div>
+</div>
+
+<!-- MAIN -->
+<main class="pad">
+
+<!-- SECTION 1: Pět oblastí AI trendů -->
+<section id="section-0">
+<h2 class="sec-heading"><span class="sec-num">1</span> Pět oblastí AI trendů</h2>
+<p class="sec-intro">Tři hlavní poznatky z analýzy trendů: změna je konstantní a zrychluje se, rychlost rozhodování se zkracuje z let na měsíce, a nové pojmy (MCP, Markdown, agenti, kontext engineering) se stávají novým pracovním jazykem.</p>
+
+<div class="cards-grid-3">
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🔄 Změna je konstantní</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-red"></span>Lidé mění postoj k AI v řádu dnů — kdo před měsícem odmítal, dnes je nadšenec</li>
+<li><span class="dot bg-red"></span>Co bylo před rokem dostatečné, dnes firmu řadí do podprůměru</li>
+<li><span class="dot bg-red"></span>Management musí rozhodovat rychleji — z roku na měsíce nebo týdny</li>
+</ul>
+<div class="quote">„Budoucnost je tady. Jenom není rovnoměrně distribuovaná." — William Gibson</div>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">📊 Data z programu</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-blue"></span>Claude zmíněn 3,3× více než ChatGPT v aha momentech</li>
+<li><span class="dot bg-blue"></span>83 % účastníků v tieru aktiv nebo superaktiv</li>
+<li><span class="dot bg-blue"></span>Nejaktivnější účastník napsal 20 normostran reflexí — poloviční diplomka</li>
+<li><span class="dot bg-blue"></span>2 800 splněných úkolů, téměř 5 000 osobních doporučení</li>
+</ul>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🗺️ Pět oblastí trendů</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-green"></span><strong>Lidé</strong> — importance narůstá, rozdíly se zvětšují, nové role a dovednosti</li>
+<li><span class="dot bg-green"></span><strong>Procesy</strong> — od chatu k systémům, workflow &gt; nástroje, reusable artefakty</li>
+<li><span class="dot bg-green"></span><strong>Produkty</strong> — expertíza + AI, agent-native služby, SaaS → Service as Software</li>
+<li><span class="dot bg-green"></span><strong>Technologie</strong> — vibe coding, kontext engineering, nástroje = motor nebo strop</li>
+<li><span class="dot bg-green"></span><strong>Organizace</strong> — malé týmy + AI, company brain, manažer = motor nebo brzda</li>
+</ul>
+<div class="ms-tip">💡 <strong>Copilot tip:</strong> V Copilotu si stáhněte AI Trend Radar — idea file, který analyzuje trendy relevantní pro vaši roli.</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SECTION 2: Lidé -->
+<section id="section-1">
+<h2 class="sec-heading"><span class="sec-num">2</span> Lidé</h2>
+<p class="sec-intro">Důležitost lidí v AI narůstá. Rozdíly mezi těmi, kdo AI adoptují a kdo ne, se dramaticky zvětšují. Klíčem je mít v každém týmu aspoň jednoho buildera.</p>
+
+<div class="cards-grid-2">
+<div class="two-col-card">
+<div class="emoji">🧑‍💻</div>
+<h3>Čtyři úrovně práce s AI</h3>
+<div class="sub">Od Explorera k Transformerovi</div>
+<ul>
+<li><strong>L0 Explorer</strong> — občas použije AI, bere první výstup, nemá návyky</li>
+<li><strong>L1 Operátor</strong> — pravidelně promptuje, iteruje, pár asistentů</li>
+<li><strong>L2 Builder</strong> — opakovatelné workflow, asistenti, šablony, nástroje</li>
+<li><strong>L3 Transformer</strong> — mění model fungování sebe i týmu, automatizace, systémy</li>
+</ul>
+<div class="ms-tip">💡 <strong>Copilot tip:</strong> Cíl pro každý tým: minimálně jeden Builder (L2), ideálně jeden Transformer (L3).</div>
+</div>
+
+<div class="two-col-card">
+<div class="emoji">🎯</div>
+<h3>Klíčové dovednosti budoucnosti</h3>
+<div class="sub">Co hledají top firmy u svých lidí</div>
+<ul>
+<li><strong>High Agency</strong> — proaktivita, nečekám až mi někdo řekne, sám věci zkouším a řeším</li>
+<li><strong>Double Major</strong> — rozumím svému oboru + umím AI → realizuji efektivněji</li>
+<li><strong>Schopnost rychle se učit</strong> — zkoušet, měnit způsob práce, adaptovat se</li>
+<li><strong>Vkus + expertíza</strong> — vědět „what good looks like" a umět to aplikovat</li>
+</ul>
+<div class="quote">„Představte si, že jdete zítra na pohovor. Byli byste schopni se bavit o tom, jak používáte AI?"</div>
+</div>
+</div>
+
+<div class="summary-box">
+<strong>📌 Příklad Zapier:</strong> 100% interní adopce, u kandidátů měří AI mindset, schopnost stavět systémy, a zda je AI viditelně součástí jejich workflow. Neřeší aktuální stav, ale trajektorii posunu.
+</div>
+</section>
+
+<!-- SECTION 3: Procesy -->
+<section id="section-2">
+<h2 class="sec-heading"><span class="sec-num">3</span> Procesy</h2>
+<p class="sec-intro">Největší posun není v nástrojích, ale ve workflow. Kontext engineering, paralelní práce s AI a reusable artefakty mění způsob, jakým vytváříme hodnotu.</p>
+
+<div class="cards-grid-3">
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">⚙️ Workflow &gt; Nástroje</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-red"></span>AI zjednodušuje a zlepšuje procesy — funguje jako mozek pro redesign</li>
+<li><span class="dot bg-red"></span><strong>OHIO:</strong> opakované prompty, maily, reporty patří do šablon, asistentů nebo automatizací</li>
+<li><span class="dot bg-red"></span>Human in the Loop je kognitivně náročný — vyhodnocování komplexních výstupů</li>
+<li><span class="dot bg-red"></span><strong>Top prompt:</strong> „Mrkni teď" — nechte jeden model revidovat výstup druhého</li>
+</ul>
+<div class="ms-tip">💡 <strong>Copilot tip:</strong> Copilot v Teams automaticky generuje zápisy — využijte je jako vstup do workflow redesignu.</div>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🧩 Reusable artefakty</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-blue"></span><strong>Artefakt</strong> = cokoliv hmatatelné a opakovaně použitelné: checklist, skill, šablona, prompt</li>
+<li><span class="dot bg-blue"></span><strong>Builder</strong> = ten, kdo má znovu použitelné artefakty</li>
+<li><span class="dot bg-blue"></span><strong>Skill vs. prompt:</strong> skill je celý adresář (šablona výstupu, skripty, definice), prompt je textový popis</li>
+<li><span class="dot bg-blue"></span>Lidé se musí naučit stavět skills — to je budoucnost agentů ve firmách</li>
+</ul>
+<div class="quote">„Co dělám podruhé, nesmí zůstat rutinou — udělám z toho šablonu, checklist nebo prompt."</div>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🔀 Paralelní práce s AI</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-green"></span>Časové odhady před AI nefungují — hodina → 5 minut</li>
+<li><span class="dot bg-green"></span>Práce není lineární, věci se dělají paralelně</li>
+<li><span class="dot bg-green"></span>Lidská role: koordinace, výběr, integrace, evaluace</li>
+<li><span class="dot bg-green"></span>Agilní přístup: rychlý demo, rychlý prototyp, rychlá iterace</li>
+</ul>
+<div class="ms-tip">💡 <strong>Copilot tip:</strong> Použijte Copilot pro rychlé prototypování — první verze prezentace nebo dokumentu za minuty, ne hodiny.</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SECTION 4: Technologie -->
+<section id="section-3">
+<h2 class="sec-heading"><span class="sec-num">4</span> Technologie</h2>
+<p class="sec-intro">AI se posouvá od diskuzí k práci. Klíčový je kontext, největší příležitostí je vibe coding, a nástroje mohou být buď motor, nebo strop adopce.</p>
+
+<div class="two-col-practice">
+<div class="practice-col">
+<h3>🔧 Nástroje a modely</h3>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">💻 Chat vs. Cowork vs. Code</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-red"></span><strong>Chat</strong> → Operátoři (omezený kontext, jednorázové úkoly)</li>
+<li><span class="dot bg-red"></span><strong>Cowork</strong> → Buildeři (celé adresáře, projekty, dlouhodobý kontext)</li>
+<li><span class="dot bg-red"></span><strong>Code</strong> → Transformeři (automatizace, agenti, vlastní nástroje)</li>
+<li><span class="dot bg-red"></span>Firmy, které po roce mají jen interní chatbot, zaostávají</li>
+</ul>
+<div class="ms-tip">💡 <strong>Copilot tip:</strong> Zeptejte se IT na přístup ke Cowork nástrojům — Copilot postupně rozšiřuje možnosti práce se soubory.</div>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🔗 Propojení a MCP</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-blue"></span>Budoucnost: AI napojená na interní systémy (CRM, ERP, SharePoint)</li>
+<li><span class="dot bg-blue"></span><strong>Headless přístup:</strong> data dostupná i bez otevření aplikace (příklad Salesforce)</li>
+<li><span class="dot bg-blue"></span>Make Skills, Notion Skills — automatizace, které za vás staví AI</li>
+<li><span class="dot bg-blue"></span><strong>Agent-native služby:</strong> nová kategorie produktů designovaných pro agenty</li>
+</ul>
+<div class="ms-tip">💡 <strong>Copilot tip:</strong> Copilot se nativně napojuje na M365 ekosystém — SharePoint, OneDrive, Teams, Outlook.</div>
+</div>
+</div>
+</div>
+
+<div class="practice-col">
+<h3>🚀 Trendy v praxi</h3>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🎨 Vibe coding jako příležitost</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-green"></span>Tři úrovně: produktový vývoj (inženýři), interní aplikace (power user), osobní nástroje (kdokoliv)</li>
+<li><span class="dot bg-green"></span>Prototyp za hodiny místo týdnů — demo přesvědčí management lépe než prezentace</li>
+<li><span class="dot bg-green"></span>Modely se komoditizují — rozdíl dělá kontext, workflow a skills kolem nich</li>
+</ul>
+<div class="quote">„Nejlepší produkty šetří rozhodovací energii — dělají práci za lidi."</div>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">💰 Finance a optimalizace</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-red"></span>AI náklady porostou — od $20 k $200–500/měsíc na uživatele</li>
+<li><span class="dot bg-red"></span><strong>Strategie:</strong> A) nejdřív využít nejlepší, B) pak optimalizovat</li>
+<li><span class="dot bg-red"></span>Open source modely pro jednoduché úkoly, top modely pro komplexní práci</li>
+<li><span class="dot bg-red"></span>„Stejný budget pro všechny je jako dát rozpočet na benzín kurýrovi a člověku na home office"</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- SECTION 5: Organizace -->
+<section id="section-4">
+<h2 class="sec-heading"><span class="sec-num">5</span> Organizace</h2>
+<p class="sec-intro">Implementace AI vyžaduje nové role, energii a čas. Organizace se budou zeštíhlovat, budovat Company Brain a posouvat se od hierarchie k inteligenci.</p>
+
+<div class="mindset-grid-3">
+<div class="mindset-card">
+<div class="mc-head"><span class="emoji">🏢</span><h3>Manažer = motor nebo brzda</h3></div>
+<div class="mc-desc">Motor: používá AI, dává prostor, bojuje za nejlepší nástroje. Brzda: sám nevyužívá, neřeší, je příliš busy. I pasivní neřešení je brzda.</div>
+<div class="mc-quote">„Na AI můžeš delegovat práci, ale ne odpovědnost."</div>
+</div>
+
+<div class="mindset-card">
+<div class="mc-head"><span class="emoji">🧠</span><h3>Company Brain</h3></div>
+<div class="mc-desc">Kontext organizace se musí dostat k lidem i k AI. Příklad: nový vývojář s agentem napojeným na firemní druhý mozek.</div>
+<div class="mc-quote">„Jsem tady 3 dny a mám pocit, jako kdybych tady pracoval rok."</div>
+</div>
+
+<div class="mindset-card">
+<div class="mc-head"><span class="emoji">👥</span><h3>Malé týmy + AI</h3></div>
+<div class="mc-desc">Zeštíhlování organizací. Tři role: Individual Contributor (builder), Product Owner (vlastník výsledku), Player Coach (práce s lidmi). Snižování počtu úrovní.</div>
+</div>
+
+<div class="mindset-card">
+<div class="mc-head"><span class="emoji">📉</span><h3>Od hierarchie k inteligenci</h3></div>
+<div class="mc-desc">Management jako „routování informací" nahrazuje AI. Manažer si může sáhnout na data sám — nepotřebuje prostředníka.</div>
+</div>
+
+<div class="mindset-card">
+<div class="mc-head"><span class="emoji">🔄</span><h3>Adopce ≠ projekt</h3></div>
+<div class="mc-desc">Jednorázové školení nefunguje. Funguje: dlouhodobá práce, pravidelné sdílení, ambasadoři, bezpečný prostor pro experimenty.</div>
+<div class="mc-quote">„Adopce je Change Management — s přirozenými propady a vzestupy."</div>
+</div>
+
+<div class="mindset-card">
+<div class="mc-head"><span class="emoji">🛡️</span><h3>Nové výzvy</h3></div>
+<div class="mc-desc">Kognitivní náročnost, finance (war for tokens), nerovnost podle schopností, bifurkace — dva paralelní světy uživatelů AI.</div>
+</div>
+</div>
+</section>
+
+<!-- SECTION 6: Patero lídra budoucnosti -->
+<section id="section-5">
+<h2 class="sec-heading"><span class="sec-num">6</span> Patero lídra budoucnosti</h2>
+<p class="sec-intro">Pět principů pro lídry, kteří chtějí uspět v éře AI. Nezávisle na technologiích, toto bude platit vždy.</p>
+
+<div class="principles-grid">
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🧠 Mindset je základ</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-red"></span>Zvídavý junior s AI předběhne pasivního experta</li>
+<li><span class="dot bg-red"></span>Zvídavost, ochota zkoušet — i v top managementu</li>
+<li><span class="dot bg-red"></span>Sebevědomí roste s experimentováním — „zjišťuju, že zvládnu víc, než jsem si myslel"</li>
+</ul>
+<div class="quote">„Experimentování je důležitější než čekání, až to bude dokonalé."</div>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">⚡ Leadership je akce, nikoliv pozice</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-blue"></span>Vidím problém → zvednu ruku, i když to nemám na vizitce</li>
+<li><span class="dot bg-blue"></span>Nabídnu se jako ambasador, pomohu kolegům</li>
+<li><span class="dot bg-blue"></span>Akce se počítá u budoucích zaměstnavatelů i zákazníků</li>
+</ul>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">⏸️ Zastav se a zaměř pozornost</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-green"></span>Busy ≠ produktivní — bez zastavení není adopce</li>
+<li><span class="dot bg-green"></span>Léto = nejlepší příležitost pracovat NA práci, ne V práci</li>
+<li><span class="dot bg-green"></span>Učení a rozvoj = jedna z nejdůležitějších věcí v každém týmu</li>
+</ul>
+</div>
+</div>
+
+<div class="accordion">
+<button class="accordion-btn" onclick="toggleAccordion(this)">
+<span class="icon-title">🌍 Zlepšuj svět kolem sebe</span><span class="arrow">▾</span>
+</button>
+<div class="accordion-body">
+<ul>
+<li><span class="dot bg-red"></span>Pomáhej kolegům objevit AI a využít ji</li>
+<li><span class="dot bg-red"></span>Sdílej, dávej brutálně upřímnou zpětnou vazbu</li>
+<li><span class="dot bg-red"></span>Lídři mají odpovědnost zlepšovat svět kolem sebe — v práci i mimo ni</li>
+</ul>
+<div class="ms-tip">💡 <strong>Copilot tip:</strong> Sdílejte tipy a úspěchy v Teams kanálu — lead by example je nejúčinnější forma adopce.</div>
+</div>
+</div>
+</div>
+
+<div class="summary-box">
+<strong>🏁 „Všechno je prompt. Všechno je kód. Na vše je AI."</strong> — Toto je jazyk vašeho kmene. Leadership is an action, not a position. Budoucnost patří těm, kdo ji aktivně tvoří.
+</div>
+</section>
+
+</main>
+
+<!-- FOOTER -->
+<footer>
+<div class="footer-inner pad">
+<div class="footer-left">Portal · Magna Exteriors — Modul 10: AI trendy a adopce</div>
+<div class="footer-right">
+<span>Progres</span>
+<div class="progress-bar">
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+<div class="bar filled"></div>
+</div>
+</div>
+</div>
+</footer>
+
+<!-- SCRIPT -->
+<script>
+function toggleAccordion(b){var acc=b.parentElement;var p=acc.parentElement;var cols=0;if(p.classList.contains("principles-grid"))cols=window.innerWidth>900?2:1;else if(p.classList.contains("cards-grid-3"))cols=window.innerWidth>768?3:1;if(cols>1){var all=Array.from(p.querySelectorAll(":scope>.accordion"));var idx=all.indexOf(acc);var row=Math.floor(idx/cols);var s=row*cols;var willOpen=!acc.classList.contains("open");for(var i=s;i<s+cols&&i<all.length;i++){if(willOpen)all[i].classList.add("open");else all[i].classList.remove("open")}}else{acc.classList.toggle("open")}}
+function setLevel(c){document.querySelectorAll(".level-card").forEach(function(x){x.classList.remove("active")});c.classList.add("active")}
+function toggleMobile(){document.getElementById("mobileMenu").classList.toggle("open")}
+function closeMobile(){document.getElementById("mobileMenu").classList.remove("open")}
+var secs=document.querySelectorAll("section[id]"),navs=document.querySelectorAll(".nav-links a,.mobile-menu a");
+function updateNav(){if(!secs.length)return;var c=0;secs.forEach(function(s,i){if(s.getBoundingClientRect().top<=120)c=i});navs.forEach(function(a,i){var idx=i%secs.length;if(idx===c)a.classList.add("active");else a.classList.remove("active")})}
+window.addEventListener("scroll",updateNav);updateNav();
+</script>
+</body>
+</html>
